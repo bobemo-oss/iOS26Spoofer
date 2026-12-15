@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: macos-15-intel
-    timeout-minutes: 20
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,6 @@ jobs:
         run: |
           mkdir -p "$(brew --prefix)/var/homebrew/locks"
           brew unlink openssl@1.1 || true
-          brew update
           brew install make xz
           brew install ldid
 

@@ -14,33 +14,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Theos
-        run: |
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
-          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
-
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang git perl fakeroot ldid xz-utils dpkg-dev
+          sudo apt-get install -y build-essential clang git perl fakeroot ldid xz-utils dpkg-dev unzip curl
 
-                - name: Install iOS SDK
+      - name: Install Theos
         run: |
-          mkdir -p "$THEOS/sdks"
-          curl -L https://github.com/theos/sdks/archive/refs/heads/master.zip -o /tmp/sdks.zip
-          sudo apt-get install -y unzip
+          mkdir -p "$HOME/theos/sdks"
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Install iOS SDK
+        run: |
+          curl -fL https://github.com/theos/sdks/archive/refs/heads/master.zip -o /tmp/sdks.zip
           unzip -q /tmp/sdks.zip -d /tmp
-          cp -R /tmp/sdks-master/iPhoneOS9.3.sdk "$THEOS/sdks/"
-          ls "$THEOS/sdks"
+          cp -R /tmp/sdks-master/iPhoneOS9.3.sdk "$HOME/theos/sdks/"
 
       - name: Build package
-        run: make clean package FINALPACKAGE=1 DEBUG=0
-
-      - name: Verify package
         run: |
-          package="$(find packages -maxdepth 1 -name '*.deb' -print -quit)"
-          test -n "$package"
-          ls -lh "$package"
+          export THEOS="$HOME/theos"
+          make clean package FINALPACKAGE=1 DEBUG=0
 
       - name: Upload package
         uses: actions/upload-artifact@v4

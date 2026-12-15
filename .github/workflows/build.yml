@@ -21,28 +21,18 @@ jobs:
 
       - name: Install Theos
         run: |
-          if [ ! -d "$HOME/theos/bin" ]; then
-            bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
-          fi
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Install Toolchain
+        run: |
+          mkdir -p "$HOME/theos/toolchain"
+          curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz -o /tmp/toolchain.tar.xz
+          tar -xJf /tmp/toolchain.tar.xz -C "$HOME/theos/toolchain"
 
       - name: Install iOS SDK
         run: |
           mkdir -p "$HOME/theos/sdks"
-          if [ ! -d "$HOME/theos/sdks/iPhoneOS9.3.sdk" ]; then
-            curl -fL https://github.com/theos/sdks/archive/refs/heads/master.zip -o /tmp/sdks.zip
-            unzip -q /tmp/sdks.zip -d /tmp
-            cp -R /tmp/sdks-master/iPhoneOS9.3.sdk "$HOME/theos/sdks/"
-          fi
-
-      - name: Build package
-        run: |
-          export THEOS="$HOME/theos"
-          make clean package FINALPACKAGE=1 DEBUG=0
-
-      - name: Upload package
-        uses: actions/upload-artifact@v4
-        with:
-          name: iOS26Spoofer-deb
-          path: packages/*.deb
-          if-no-files-found: error
+          curl -fL https://codeload.github.com/theos/sdks/zip/refs/heads/master -o /tmp/sdks.zip
+          unzip -q /tmp/sdks.zip -d /tmp
+          find /tmp/sdks-master -maxdepth 1 -type d -name '*.sdk'

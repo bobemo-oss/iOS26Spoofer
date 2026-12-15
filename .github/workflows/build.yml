@@ -35,4 +35,18 @@ jobs:
           mkdir -p "$HOME/theos/sdks"
           curl -fL https://codeload.github.com/theos/sdks/zip/refs/heads/master -o /tmp/sdks.zip
           unzip -q /tmp/sdks.zip -d /tmp
-          find /tmp/sdks-master -maxdepth 1 -type d -name '*.sdk'
+          find /tmp/sdks-master -maxdepth 1 -type d -name '*.sdk' -exec cp -R {} "$HOME/theos/sdks/" \;
+          ls "$HOME/theos/sdks"
+
+      - name: Build package
+        run: |
+          export THEOS="$HOME/theos"
+          make clean package FINALPACKAGE=1 DEBUG=0
+          test -n "$(find packages -name '*.deb' -print -quit)"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS26Spoofer-deb
+          path: packages/*.deb
+          if-no-files-found: error

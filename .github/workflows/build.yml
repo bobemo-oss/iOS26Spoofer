@@ -20,13 +20,14 @@ jobs:
           git clone --recursive https://github.com/theos/theos.git "$THEOS"
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
 
-      - name: Install dependencies
+            - name: Install dependencies
         run: |
           mkdir -p "$(brew --prefix)/var/homebrew/locks"
-          brew update
           brew unlink openssl@1.1 || true
+          brew update
           brew install make xz
           brew install ldid
+          brew link --overwrite openssl@3
 
       - name: Download iOS SDK
         run: |

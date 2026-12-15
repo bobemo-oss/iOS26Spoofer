@@ -24,6 +24,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential clang git perl fakeroot ldid xz-utils dpkg-dev
 
+                - name: Install iOS SDK
+        run: |
+          mkdir -p "$THEOS/sdks"
+          curl -L https://github.com/theos/sdks/archive/refs/heads/master.zip -o /tmp/sdks.zip
+          sudo apt-get install -y unzip
+          unzip -q /tmp/sdks.zip -d /tmp
+          cp -R /tmp/sdks-master/iPhoneOS9.3.sdk "$THEOS/sdks/"
+          ls "$THEOS/sdks"
+
       - name: Build package
         run: make clean package FINALPACKAGE=1 DEBUG=0
 
